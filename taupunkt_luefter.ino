@@ -86,7 +86,8 @@ int wlanVersuche = 0;
 const unsigned long WLAN_NEU_MS = 30000;   // alle 30 s neu verbinden, solange getrennt
 // Sendeleistung: 8,5 dBm hilft bei manchen SuperMini-Boards gegen Verbindungsprobleme,
 // bei schwachem Empfang hört der Router den ESP32 dann aber nicht mehr.
-const wifi_power_t WLAN_SENDELEISTUNG = WIFI_POWER_15dBm;
+// Bei −92 dBm am Einbauort reichten 15 dBm nicht, daher volle Leistung.
+const wifi_power_t WLAN_SENDELEISTUNG = WIFI_POWER_19_5dBm;
 
 // Zwangspause nach maximaler Laufzeit
 bool pauseAktiv = false;
@@ -701,6 +702,7 @@ void setup() {
   WiFi.setAutoReconnect(false);         // Neuverbinden übernimmt loop()
   WiFi.begin(WLAN_SSID, WLAN_PASS);
   WiFi.setTxPower(WLAN_SENDELEISTUNG);
+  WiFi.setSleep(false);                 // kein Modem-Sleep: stabilere Latenz bei schwachem Signal
 
   server.on("/", HTTP_GET, handleSeite);
   server.on("/favicon.svg", HTTP_GET, []() {
@@ -753,6 +755,7 @@ void loop() {
       }
       WiFi.begin(WLAN_SSID, WLAN_PASS);
       WiFi.setTxPower(WLAN_SENDELEISTUNG);
+      WiFi.setSleep(false);
       wlanWegSeit = jetzt | 1;
       wlanVersuche++;
       if (wlanVersuche >= 120) {
