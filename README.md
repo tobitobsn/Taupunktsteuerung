@@ -15,9 +15,10 @@ Ist die Luft außen trockener als innen, also der Taupunkt außen niedriger, dan
 
 | | Bedingung |
 |---|---|
-| **Ein** | Td innen − Td außen > `diffEin` **und** T innen > `tInnenMin` **und** rF innen > `rhInnenMin` **und** T außen ≥ `tAussenMin` **und** keine Pause |
+| **Ein** | Td innen − Td außen > `diffEin` **und** T innen > `tInnenMin` + 0,5 K **und** rF innen > `rhInnenMin` **und** T außen ≥ `tAussenMin` **und** keine Pause |
 | **Aus** | Differenz < `diffAus` **oder** T innen < `tInnenMin` **oder** rF innen < `rhInnenMin` |
 
+- Für die Innentemperatur gibt es eine feste Hysterese von 0,5 K (`T_HYST`): Der Lüfter schaltet erst wieder ein, wenn der Raum 0,5 K wärmer als `tInnenMin` ist. Sonst taktet er bei kalter Außenluft an der Schwelle.
 - Zwischen zwei Schaltvorgängen liegen mindestens 5 min, sowohl als Laufzeit als auch als Pause.
 - Fällt ein Sensor aus oder liefert unplausible Werte, geht der Lüfter **sofort aus**, auch vor Ablauf der Mindestzeit.
 - **Frostschutz:** Fällt die Außentemperatur unter `tAussenMin`, geht der Lüfter ebenfalls sofort aus. So bläst die Steuerung im Winter keine eiskalte Luft auf Leitungen.

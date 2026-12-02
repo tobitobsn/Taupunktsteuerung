@@ -16,7 +16,7 @@
 
   Logik:
     Messwerte werden gleitend gemittelt (Zeitkonstante GLAETTUNG_S).
-    Ein   : Td_innen - Td_außen > diffEin  UND Tinnen > tInnenMin UND RHinnen > rhInnenMin
+    Ein   : Td_innen - Td_außen > diffEin  UND Tinnen > tInnenMin + T_HYST UND RHinnen > rhInnenMin
             UND Taußen >= tAussenMin UND keine Zwangspause
     Aus   : Differenz < diffAus ODER Tinnen < tInnenMin ODER RHinnen < rhInnenMin
     Mindestlaufzeit und Mindestpause je MIN_ZEIT_MS
@@ -59,6 +59,7 @@ float pauseMin   = 10;     // min, Pause nach Erreichen der maximalen Laufzeit
 
 const unsigned long MESS_INTERVALL_MS = 5000;                 // alle 5 s messen
 const unsigned long MIN_ZEIT_MS       = 5UL * 60UL * 1000UL;  // 5 min Mindestlauf/-pause
+const float T_HYST = 0.5;          // K: Einschalten erst ab tInnenMin + T_HYST (gegen Takten)
 const float GLAETTUNG_S = 120.0;   // Zeitkonstante des gleitenden Mittels (s)
 
 // Korrekturwerte (Offset) falls Sensoren abweichen
@@ -353,7 +354,7 @@ void messen(unsigned long jetzt) {
       pauseAktiv = true;
       pauseStart = jetzt;
     } else if (!fanOn && zeitOk && !pauseAktiv && !frost &&
-               diff > diffEin && mTIn > tInnenMin && mRhIn > rhInnenMin) {
+               diff > diffEin && mTIn > tInnenMin + T_HYST && mRhIn > rhInnenMin) {
       schalte(true, jetzt);
     } else if (fanOn && zeitOk && ((diff < diffAus) || (mTIn < tInnenMin) || (mRhIn < rhInnenMin))) {
       schalte(false, jetzt);
@@ -466,7 +467,7 @@ function dauer(s){if(s<3600)return Math.floor(s/60)+' min';if(s<86400)return zf(
 function grund(d){
   if(d.pauseRest>0)return 'Pause nach max. Laufzeit, noch '+dauer(d.pauseRest+59);
   if(d.tOut<=d.tAMin)return 'Frostschutz';
-  if(d.tIn<=d.tMin)return 'innen zu kalt';
+  if(d.tIn<=d.tMin+d.tHyst)return 'innen zu kalt';
   if(d.rhIn<=d.rhMin)return 'innen trocken genug';
   if(d.dIn-d.dOut<=d.diffEin)return 'Differenz unter Einschaltschwelle';
   return 'Mindestpause';
@@ -595,6 +596,7 @@ void handleDaten() {
   s += ",\"diffEin\":"; zahl(s, diffEin);
   s += ",\"diffAus\":"; zahl(s, diffAus);
   s += ",\"tMin\":";    zahl(s, tInnenMin);
+  s += ",\"tHyst\":";   zahl(s, T_HYST);
   s += ",\"rhMin\":";   zahl(s, rhInnenMin);
   s += ",\"tAMin\":";   zahl(s, tAussenMin);
   s += ",\"maxLauf\":"; s += (int)maxLaufMin;
